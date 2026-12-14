@@ -1,0 +1,307 @@
+<Window
+    x:Class="RemixR3.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Remix R3"
+    mc:Ignorable="d">
+
+    <Grid Background="{ThemeResource RemixBackgroundPrimaryBrush}"
+          KeyDown="RootGrid_KeyDown">
+        <Grid.RowDefinitions>
+            <!-- Row 0: Single Unified Native Custom Titlebar (App Name + Mode Switcher + Actions + Window Caption Safe Zone) -->
+            <RowDefinition Height="38" />
+            <!-- Row 1: Startup / Backend Error InfoBar -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 2: Main NavigationView Workspace -->
+            <RowDefinition Height="*" />
+            <!-- Row 3: Slim Native Bottom Status Bar -->
+            <RowDefinition Height="24" />
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Unified Dark Mica Studio Title Bar -->
+        <Grid Grid.Row="0"
+              Height="38"
+              Background="{ThemeResource RemixMicaHeaderBrush}"
+              BorderBrush="{ThemeResource RemixBorderBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="10,0,0,0">
+            <Grid.ColumnDefinitions>
+                <!-- Brand + Title -->
+                <ColumnDefinition Width="Auto" />
+                <!-- Mode Switcher & Quick Settings -->
+                <ColumnDefinition Width="Auto" />
+                <!-- Flexible Draggable Window Titlebar Area -->
+                <ColumnDefinition Width="*" />
+                <!-- Right Compact Actions -->
+                <ColumnDefinition Width="Auto" />
+                <!-- Reserved Native Windows Caption Controls Zone (Min / Max / Close) -->
+                <ColumnDefinition Width="142" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Brand Identity -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Center"
+                        Margin="0,0,12,0">
+                <Border Width="22"
+                        Height="22"
+                        CornerRadius="6"
+                        Background="{ThemeResource RemixAccentVioletBrush}"
+                        BorderBrush="{ThemeResource RemixAccentVioletSoftBrush}"
+                        BorderThickness="1">
+                    <TextBlock Text="R3"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="#FFFFFF"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Remix R3"
+                           FontSize="12"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Mode Switcher (Direct Photos | Galleries First | Grid & Fit) -->
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="4"
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource RemixBackgroundPrimaryBrush}"
+                        Padding="3"
+                        CornerRadius="6"
+                        BorderBrush="{ThemeResource RemixBorderBrush}"
+                        BorderThickness="1">
+                <Button x:Name="ModeDirectButton"
+                        Content="Direct Photos"
+                        Click="ModeDirectButton_Click"
+                        Padding="10,3"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        CornerRadius="4" />
+                <Button x:Name="ModeGalleriesButton"
+                        Content="Galleries First"
+                        Click="ModeGalleriesButton_Click"
+                        Padding="10,3"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        CornerRadius="4" />
+                <Button x:Name="OpenSettingsButton"
+                        Content="Grid &amp; Fit"
+                        Click="OpenSettingsButton_Click"
+                        Padding="10,3"
+                        FontSize="11"
+                        CornerRadius="4" />
+                <Border Width="1"
+                        Height="16"
+                        Background="{ThemeResource RemixBorderBrush}"
+                        Margin="2,0"
+                        VerticalAlignment="Center" />
+                <Button x:Name="FocusModeToggleButton"
+                        Content="Focus Mode"
+                        Click="FocusModeToggleButton_Click"
+                        Padding="10,3"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        CornerRadius="4"
+                        ToolTipService.ToolTip="Toggle Focus Mode (hide sidebars &amp; drawers) vs Standard Workspace (F4)" />
+            </StackPanel>
+
+            <!-- Draggable Titlebar Spacer -->
+            <Border x:Name="AppTitleBarDragArea"
+                    Grid.Column="2"
+                    Background="Transparent"
+                    MinWidth="40"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch" />
+
+            <!-- Right Compact Action Strip -->
+            <CommandBar Grid.Column="3"
+                        DefaultLabelPosition="Right"
+                        Background="Transparent"
+                        VerticalAlignment="Center"
+                        Margin="0,-5,4,-5">
+                <AppBarButton Label="Save Folder"
+                              Command="{x:Bind ViewModel.SearchVm.DownloadSelectedToFolderCommand}"
+                              ToolTipService.ToolTip="Download selected high-res photos directly to a PC folder (Ctrl+D)">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE896;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+
+                <AppBarButton Label="CSV"
+                              Command="{x:Bind ViewModel.SearchVm.ExportCsvCommand}"
+                              ToolTipService.ToolTip="Export selected items to CSV (Ctrl+E)">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE9F9;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+
+                <AppBarButton Label="Export"
+                              ToolTipService.ToolTip="Export selected items to TXT, JSON, or Clipboard">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE74E;" />
+                    </AppBarButton.Icon>
+                    <AppBarButton.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Export Plain-Text URL List (.txt)"
+                                            Command="{x:Bind ViewModel.SearchVm.ExportTxtCommand}" />
+                            <MenuFlyoutItem Text="Export Structured Metadata (.json)"
+                                            Command="{x:Bind ViewModel.SearchVm.ExportJsonCommand}" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Copy Raw URLs to Clipboard"
+                                            Command="{x:Bind ViewModel.SearchVm.CopyUrlsCommand}" />
+                            <MenuFlyoutItem Text="Copy Markdown Image Tags"
+                                            Command="{x:Bind ViewModel.SearchVm.CopyMarkdownCommand}" />
+                            <MenuFlyoutItem Text="Copy HTML &lt;img&gt; Tags"
+                                            Command="{x:Bind ViewModel.SearchVm.CopyHtmlCommand}" />
+                            <MenuFlyoutItem Text="Copy JSON Array to Clipboard"
+                                            Command="{x:Bind ViewModel.SearchVm.CopyJsonCommand}" />
+                        </MenuFlyout>
+                    </AppBarButton.Flyout>
+                </AppBarButton>
+
+                <AppBarButton Label="Blur"
+                              Command="{x:Bind ViewModel.GridVm.CycleNsfwModeCommand}"
+                              ToolTipService.ToolTip="Cycle NSFW Display Mode: Revealed / Blurred / Hidden">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7B3;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+
+                <CommandBar.SecondaryCommands>
+                    <AppBarButton Label="Batch Rename Selected..."
+                                  Click="OpenBatchRenameDialog_Click" />
+                    <AppBarButton Label="Bulk Tag Selected..."
+                                  Click="OpenBulkTagDialog_Click" />
+                    <AppBarButton Label="Compare Selected (Max 4)..."
+                                  Click="OpenCompareDialog_Click" />
+                    <AppBarButton Label="Validate Selected URLs..."
+                                  Command="{x:Bind ViewModel.SearchVm.ValidateSelectedUrlsCommand}" />
+                    <AppBarButton Label="Import Direct CDN URLs..."
+                                  Click="OpenImportCdnDialog_Click" />
+                </CommandBar.SecondaryCommands>
+            </CommandBar>
+        </Grid>
+
+        <!-- Row 1: Startup / Backend Health InfoBar -->
+        <InfoBar x:Name="BackendStatusInfoBar"
+                 Grid.Row="1"
+                 IsOpen="{x:Bind ViewModel.IsBackendAlertOpen, Mode=OneWay}"
+                 Severity="Error"
+                 Title="Local Scraper Backend Failed to Start"
+                 Message="{x:Bind ViewModel.BackendErrorMessage, Mode=OneWay}"
+                 IsClosable="True">
+            <InfoBar.ActionButton>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Retry Startup"
+                            Command="{x:Bind ViewModel.RetryBackendCommand}" />
+                    <Button Content="Open Logs Folder"
+                            Command="{x:Bind ViewModel.OpenLogFolderCommand}" />
+                </StackPanel>
+            </InfoBar.ActionButton>
+        </InfoBar>
+
+        <!-- Row 2: Native WinUI 3 NavigationView (Compact 40px rail, zero wasted top header) -->
+        <NavigationView x:Name="RootNavView"
+                        Grid.Row="2"
+                        IsBackButtonVisible="Collapsed"
+                        IsSettingsVisible="False"
+                        PaneDisplayMode="LeftCompact"
+                        CompactPaneLength="40"
+                        OpenPaneLength="196"
+                        IsPaneOpen="False"
+                        SelectionChanged="RootNavView_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Direct Photos"
+                                    Tag="SearchPage"
+                                    ToolTipService.ToolTip="Direct Photos Search"
+                                    IsSelected="True">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE721;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItem Content="Galleries First"
+                                    Tag="GalleryExplorerPage"
+                                    ToolTipService.ToolTip="Search Galleries First (Gallery Explorer)">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8B7;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Grid &amp; Cache Settings"
+                                    Tag="SettingsPage"
+                                    ToolTipService.ToolTip="Grid, Fit Mode, Cache &amp; Engine Settings">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItem Content="About"
+                                    Tag="AboutPage"
+                                    ToolTipService.ToolTip="About Native Windows App">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Frame x:Name="ContentFrame" />
+        </NavigationView>
+
+        <!-- Row 3: Slim Dark Mica Bottom Status Bar -->
+        <Grid Grid.Row="3"
+              Background="{ThemeResource RemixBackgroundSecondaryBrush}"
+              BorderBrush="{ThemeResource RemixBorderBrush}"
+              BorderThickness="0,1,0,0"
+              Padding="12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind ViewModel.BackendStatusBadge, Mode=OneWay}"
+                           FontFamily="Consolas"
+                           FontSize="10"
+                           FontWeight="Bold"
+                           Foreground="#10B981"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{x:Bind ViewModel.LoopbackEndpointLabel, Mode=OneWay}"
+                           FontFamily="Consolas"
+                           FontSize="10"
+                           Opacity="0.65"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        Spacing="14"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind ViewModel.GridVm.SelectionSummaryText, Mode=OneWay}"
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <TextBlock Text="{x:Bind ViewModel.GridVm.NsfwModeBadgeText, Mode=OneWay}"
+                           FontFamily="Consolas"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

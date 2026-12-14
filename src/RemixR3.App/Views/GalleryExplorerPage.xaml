@@ -1,0 +1,284 @@
+<Page
+    x:Class="RemixR3.App.Views.GalleryExplorerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:RemixR3.App.Controls"
+    xmlns:models="using:RemixR3.App.Models"
+    mc:Ignorable="d">
+
+    <Grid Padding="10,6" RowSpacing="6">
+        <Grid.RowDefinitions>
+            <!-- Row 0: Slim Persistent Toggle & Strip Bar -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 1: Collapsible Gallery Search Header -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 2: Filter, Columns, Fit, Selection & Bulk Load Toolbar -->
+            <RowDefinition Height="Auto" />
+            <!-- Row 3: Virtualized Proxy-Cached Gallery Grid -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Slim Collapsible Drawer Bar -->
+        <Grid Grid.Row="0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Toggle Search Drawer"
+                    Command="{x:Bind ViewModel.ToggleHeaderDrawerCommand}"
+                    Padding="10,4"
+                    FontSize="12" />
+
+            <ToggleButton Grid.Column="1"
+                          Content="Clean View"
+                          IsChecked="{x:Bind ViewModel.GridVm.GridCleanMode, Mode=TwoWay}"
+                          Padding="10,4"
+                          FontSize="12" />
+
+            <Button Grid.Column="2"
+                    Content="Reset Search"
+                    Command="{x:Bind ViewModel.ResetGallerySearchCommand}"
+                    Padding="10,4"
+                    FontSize="12"
+                    ToolTipService.ToolTip="Clear gallery query, results, and restore all providers" />
+
+            <TextBlock Grid.Column="4"
+                       Text="{x:Bind ViewModel.ProviderCountsSummary, Mode=OneWay}"
+                       Style="{StaticResource RemixMetricBadgeTextStyle}"
+                       VerticalAlignment="Center"
+                       Opacity="0.85" />
+        </Grid>
+
+        <!-- Row 1: Collapsible Gallery Search Header -->
+        <Border Grid.Row="1"
+                Visibility="{x:Bind ViewModel.IsHeaderExpanded, Mode=OneWay}"
+                Style="{StaticResource RemixSectionCardStyle}"
+                Padding="10,8">
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="GalleryQueryTextBox"
+                             Grid.Column="0"
+                             Header="Gallery Search Query"
+                             PlaceholderText="Search galleries across PornPics, BabeSource, EroMe &amp; SexHD..."
+                             Text="{x:Bind ViewModel.GalleryQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             KeyDown="GalleryQueryTextBox_KeyDown" />
+
+                    <NumberBox Grid.Column="1"
+                               Header="Max Galleries (1-5000)"
+                               Value="{x:Bind ViewModel.GalleryLimit, Mode=TwoWay}"
+                               Minimum="1"
+                               Maximum="5000"
+                               SpinButtonPlacementMode="Inline"
+                               SmallChange="10"
+                               LargeChange="100"
+                               Width="148" />
+
+                    <NumberBox Grid.Column="2"
+                               Header="Pics / Gal (1-999)"
+                               Value="{x:Bind ViewModel.PicsPerSelectedGallery, Mode=TwoWay}"
+                               Minimum="1"
+                               Maximum="999"
+                               SpinButtonPlacementMode="Inline"
+                               SmallChange="1"
+                               LargeChange="10"
+                               Width="142" />
+
+                    <Button Grid.Column="3"
+                            Content="All (999)"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ViewModel.SetAllPicsPerSelectedGalleryCommand}"
+                            ToolTipService.ToolTip="Load all photos from each selected gallery" />
+
+                    <Button Grid.Column="4"
+                            Content="Search Galleries"
+                            VerticalAlignment="Bottom"
+                            Style="{StaticResource RemixPrimaryAccentButtonStyle}"
+                            Command="{x:Bind ViewModel.SearchGalleriesCommand}" />
+
+                    <Button Grid.Column="5"
+                            Content="Cancel"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ViewModel.SearchGalleriesCancelCommand}" />
+
+                    <Button Grid.Column="6"
+                            Content="Reset"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ViewModel.ResetGallerySearchCommand}" />
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                        <CheckBox Content="PornPics"
+                                  IsChecked="{x:Bind ViewModel.SearchVm.IncludePornPics, Mode=TwoWay}" />
+                        <CheckBox Content="BabeSource"
+                                  IsChecked="{x:Bind ViewModel.SearchVm.IncludeBabeSource, Mode=TwoWay}" />
+                        <CheckBox Content="EroMe"
+                                  IsChecked="{x:Bind ViewModel.SearchVm.IncludeEroMe, Mode=TwoWay}" />
+                        <CheckBox Content="SexHD"
+                                  IsChecked="{x:Bind ViewModel.SearchVm.IncludeSexHd, Mode=TwoWay}" />
+                        <CheckBox Content="Bypass Cache"
+                                  IsChecked="{x:Bind ViewModel.ForceRefresh, Mode=TwoWay}" />
+                        <CheckBox Content="Replace Grid (Selected Only)"
+                                  IsChecked="{x:Bind ViewModel.ReplaceGridWhenLoading, Mode=TwoWay}"
+                                  ToolTipService.ToolTip="When checked, loading selected galleries replaces the Photo Grid with ONLY photos from your selected galleries. Uncheck to append instead." />
+                        <CheckBox Content="Open Grid After Load"
+                                  IsChecked="{x:Bind ViewModel.AutoNavigateToGridAfterLoad, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Filter, Columns, Fit, Selection & Bulk Load Toolbar -->
+        <Border Grid.Row="2" Style="{StaticResource RemixSectionCardStyle}" Padding="10,6">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="168" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         PlaceholderText="Filter gallery titles..."
+                         Text="{x:Bind ViewModel.TextFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalAlignment="Center" />
+
+                <ComboBox x:Name="SiteFilterCombo"
+                          Grid.Column="1"
+                          Width="116"
+                          VerticalAlignment="Center"
+                          SelectionChanged="SiteFilterCombo_SelectionChanged">
+                    <ComboBoxItem Content="All Sites" Tag="all" IsSelected="True" />
+                    <ComboBoxItem Content="PornPics" Tag="pornpics" />
+                    <ComboBoxItem Content="BabeSource" Tag="babesource" />
+                    <ComboBoxItem Content="EroMe" Tag="erome" />
+                    <ComboBoxItem Content="SexHD" Tag="sexhd" />
+                </ComboBox>
+
+                <ComboBox x:Name="SortOptionCombo"
+                          Grid.Column="2"
+                          Width="128"
+                          VerticalAlignment="Center"
+                          SelectionChanged="SortOptionCombo_SelectionChanged">
+                    <ComboBoxItem Content="Default Order" Tag="default" IsSelected="True" />
+                    <ComboBoxItem Content="Most Pics First" Tag="pics-desc" />
+                    <ComboBoxItem Content="Title A-Z" Tag="title-asc" />
+                    <ComboBoxItem Content="By Provider" Tag="site" />
+                </ComboBox>
+
+                <ComboBox x:Name="ImageFitCombo"
+                          Grid.Column="3"
+                          Width="128"
+                          VerticalAlignment="Center"
+                          SelectionChanged="ImageFitCombo_SelectionChanged">
+                    <ComboBoxItem Content="Fit: Smart Auto" Tag="smart" />
+                    <ComboBoxItem Content="Fit: Whole Image" Tag="contain" />
+                    <ComboBoxItem Content="Fit: Fill Box" Tag="cover" />
+                </ComboBox>
+
+                <ComboBox x:Name="GalleryColumnsCombo"
+                          Grid.Column="4"
+                          Width="114"
+                          VerticalAlignment="Center"
+                          ToolTipService.ToolTip="Number of gallery columns in grid"
+                          SelectionChanged="GalleryColumnsCombo_SelectionChanged">
+                    <ComboBoxItem Content="Cols: Auto" Tag="0" IsSelected="True" />
+                    <ComboBoxItem Content="2 Columns" Tag="2" />
+                    <ComboBoxItem Content="3 Columns" Tag="3" />
+                    <ComboBoxItem Content="4 Columns" Tag="4" />
+                    <ComboBoxItem Content="5 Columns" Tag="5" />
+                    <ComboBoxItem Content="6 Columns" Tag="6" />
+                    <ComboBoxItem Content="8 Columns" Tag="8" />
+                    <ComboBoxItem Content="10 Columns" Tag="10" />
+                    <ComboBoxItem Content="12 Columns" Tag="12" />
+                </ComboBox>
+
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Select All" Command="{x:Bind ViewModel.SelectAllGalleriesCommand}" />
+                    <Button Content="Invert" Command="{x:Bind ViewModel.InvertGallerySelectionCommand}" />
+                    <Button Content="Clear" Command="{x:Bind ViewModel.ClearGallerySelectionCommand}" />
+
+                    <NumberBox Value="{x:Bind ViewModel.TopNCount, Mode=TwoWay}"
+                               Minimum="1"
+                               Maximum="5000"
+                               SpinButtonPlacementMode="Compact"
+                               Width="78"
+                               ToolTipService.ToolTip="How many top galleries to select" />
+                    <Button Content="Top" Command="{x:Bind ViewModel.SelectTopCustomCommand}" />
+
+                    <Button Content="Load Selected into Photo Grid"
+                            Style="{StaticResource RemixPrimaryAccentButtonStyle}"
+                            Command="{x:Bind ViewModel.LoadSelectedGalleriesPhotosCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Virtualized Proxy-Cached Gallery Grid -->
+        <Grid Grid.Row="3">
+            <ProgressBar IsIndeterminate="True"
+                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                         VerticalAlignment="Top" />
+
+            <GridView x:Name="GalleryGridView"
+                      ItemsSource="{x:Bind ViewModel.Galleries, Mode=OneWay}"
+                      SelectionMode="None"
+                      IsItemClickEnabled="False"
+                      ItemContainerStyle="{StaticResource RemixUniformGridViewItemStyle}"
+                      ScrollViewer.HorizontalScrollMode="Auto"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollMode="Enabled"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid Orientation="Horizontal"
+                                       ItemWidth="180"
+                                       ItemHeight="266" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="models:GalleryItem">
+                        <controls:GalleryTile DataContext="{x:Bind}" Margin="0" />
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+        </Grid>
+    </Grid>
+</Page>

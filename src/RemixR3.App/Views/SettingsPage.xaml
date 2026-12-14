@@ -1,0 +1,194 @@
+<Page
+    x:Class="RemixR3.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Loaded="Page_Loaded">
+
+    <ScrollViewer Padding="20">
+        <StackPanel Spacing="16" MaxWidth="920" HorizontalAlignment="Left">
+            <TextBlock Text="Cache, Image Pipeline &amp; Native AppData Management"
+                       FontSize="20"
+                       FontWeight="Bold" />
+
+            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                       Foreground="#10B981"
+                       FontWeight="SemiBold" />
+
+            <!-- Card 0: Grid Layout, Image Box Fit & Display Visibility -->
+            <Border Style="{StaticResource RemixSectionCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="0. GRID LAYOUT, IMAGE BOX FIT &amp; VISIBILITY SETTINGS"
+                               Style="{StaticResource RemixSectionHeaderTextStyle}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ComboBox x:Name="ImageFitSettingsCombo"
+                                  Header="Image Box Fit"
+                                  SelectionChanged="ImageFitSettingsCombo_SelectionChanged"
+                                  Width="185">
+                            <ComboBoxItem Content="Smart Fit (Auto Uncrop)" Tag="smart" />
+                            <ComboBoxItem Content="Fit Whole Image (Contain)" Tag="contain" />
+                            <ComboBoxItem Content="Fill Rectangular Box (Cover)" Tag="cover" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="NsfwModeSettingsCombo"
+                                  Header="NSFW Safe Display"
+                                  SelectionChanged="NsfwModeSettingsCombo_SelectionChanged"
+                                  Width="165">
+                            <ComboBoxItem Content="Revealed" Tag="revealed" />
+                            <ComboBoxItem Content="Safe Blurred" Tag="blurred" />
+                            <ComboBoxItem Content="Concealed" Tag="hidden" />
+                        </ComboBox>
+
+                        <NumberBox Header="Tile Width (px)"
+                                   Value="{x:Bind ViewModel.GridTileWidth, Mode=TwoWay}"
+                                   Minimum="110"
+                                   Maximum="420"
+                                   SpinButtonPlacementMode="Inline"
+                                   SmallChange="12"
+                                   Width="150" />
+
+                        <NumberBox Header="Tile Height (px)"
+                                   Value="{x:Bind ViewModel.GridTileHeight, Mode=TwoWay}"
+                                   Minimum="120"
+                                   Maximum="480"
+                                   SpinButtonPlacementMode="Inline"
+                                   SmallChange="12"
+                                   Width="150" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <ToggleSwitch Header="Clean Photo-Only Mode"
+                                      IsOn="{x:Bind ViewModel.GridCleanMode, Mode=TwoWay}" />
+
+                        <ToggleSwitch Header="Show #Index &amp; Site Badges"
+                                      IsOn="{x:Bind ViewModel.ShowTileBadges, Mode=TwoWay}" />
+
+                        <ToggleSwitch Header="Show Card Titles &amp; Specs"
+                                      IsOn="{x:Bind ViewModel.ShowTileTitles, Mode=TwoWay}" />
+
+                        <Button Content="Apply Grid Settings"
+                                VerticalAlignment="Bottom"
+                                Style="{StaticResource RemixPrimaryAccentButtonStyle}"
+                                Command="{x:Bind ViewModel.SaveSettingsCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 1: Thumbnail & Batch Pipeline Settings -->
+            <Border Style="{StaticResource RemixSectionCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="1. NATIVE THUMBNAIL DECODING &amp; BATCH LOADER"
+                               Style="{StaticResource RemixSectionHeaderTextStyle}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <NumberBox Header="Batch Size"
+                                   Value="{x:Bind ViewModel.BatchSize, Mode=TwoWay}"
+                                   Minimum="5"
+                                   Maximum="50"
+                                   Width="140" />
+
+                        <NumberBox Header="Batch Timeout (ms)"
+                                   Value="{x:Bind ViewModel.BatchTimeoutMs, Mode=TwoWay}"
+                                   Minimum="300"
+                                   Maximum="5000"
+                                   Width="160" />
+
+                        <ToggleSwitch Header="Background Row Preloading"
+                                      IsOn="{x:Bind ViewModel.EnablePreload, Mode=TwoWay}" />
+
+                        <ToggleSwitch Header="Shimmer Index Numbers (#1, #2...)"
+                                      IsOn="{x:Bind ViewModel.ShowShimmerNumbers, Mode=TwoWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 2: Loopback Disk Cache & Keep-Alive Socket Pool -->
+            <Border Style="{StaticResource RemixSectionCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="2. DISK CACHE QUOTA, TTL &amp; 64 KEEP-ALIVE SOCKETS"
+                               Style="{StaticResource RemixSectionHeaderTextStyle}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <ToggleSwitch Header="Server Disk &amp; Memory Cache"
+                                      IsOn="{x:Bind ViewModel.ServerCacheEnabled, Mode=TwoWay}" />
+
+                        <ToggleSwitch Header="Cache Proxy Images on Disk"
+                                      IsOn="{x:Bind ViewModel.CacheImagesOnDisk, Mode=TwoWay}" />
+
+                        <ToggleSwitch Header="HTTP Keep-Alive Socket Pool"
+                                      IsOn="{x:Bind ViewModel.KeepAlivePooling, Mode=TwoWay}" />
+
+                        <NumberBox Header="Max Disk Quota (MB)"
+                                   Value="{x:Bind ViewModel.MaxDiskSizeMb, Mode=TwoWay}"
+                                   Minimum="250"
+                                   Maximum="5120"
+                                   Width="170" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Save &amp; Apply Settings"
+                                Style="{StaticResource RemixPrimaryAccentButtonStyle}"
+                                Command="{x:Bind ViewModel.SaveSettingsCommand}" />
+                        <Button Content="Pre-Warm Provider Keep-Alive Sockets"
+                                Command="{x:Bind ViewModel.PrewarmHostsCommand}" />
+                        <Button Content="Refresh Storage Metrics"
+                                Command="{x:Bind ViewModel.RefreshStatsCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Card 3: Storage Telemetry & Scoped Clear Operations -->
+            <Border Style="{StaticResource RemixSectionCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="3. %LOCALAPPDATA%\RemixR3 STORAGE &amp; SCOPED CACHE PURGE"
+                               Style="{StaticResource RemixSectionHeaderTextStyle}" />
+
+                    <TextBlock Text="Persistent user preferences (settings.json) are strictly separated from cache directories so clearing image or API cache never wipes your settings."
+                               Opacity="0.75"
+                               TextWrapping="Wrap" />
+
+                    <Grid ColumnSpacing="16" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Local Decoded Thumbnails:" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Bind ViewModel.LocalThumbnailCacheSummary, Mode=OneWay}" Style="{StaticResource RemixMetricBadgeTextStyle}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Scraped JSON Disk Cache:" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.BackendJsonCacheSummary, Mode=OneWay}" Style="{StaticResource RemixMetricBadgeTextStyle}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Proxy Image Disk Cache:" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind ViewModel.BackendImageCacheSummary, Mode=OneWay}" Style="{StaticResource RemixMetricBadgeTextStyle}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Cache Hit / Miss Telemetry:" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind ViewModel.CacheHitRatioSummary, Mode=OneWay}" Style="{StaticResource RemixMetricBadgeTextStyle}" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Settings File Location:" FontWeight="SemiBold" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind ViewModel.SettingsFilePath}" Style="{StaticResource RemixMetricBadgeTextStyle}" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                        <Button Content="Clear Image &amp; Thumbnail Cache Only"
+                                Command="{x:Bind ViewModel.ClearLocalImageCacheOnlyCommand}" />
+                        <Button Content="Clear Scraped JSON API Cache Only"
+                                Command="{x:Bind ViewModel.ClearApiJsonCacheOnlyCommand}" />
+                        <Button Content="Reset Preferences (Keep Cache)"
+                                Command="{x:Bind ViewModel.ResetPreferencesOnlyCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

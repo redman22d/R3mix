@@ -1,0 +1,203 @@
+<UserControl
+    x:Class="RemixR3.App.Controls.GalleryTile"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Loaded="UserControl_Loaded"
+    DataContextChanged="UserControl_DataContextChanged"
+    Unloaded="UserControl_Unloaded">
+
+    <Border x:Name="CardRootBorder"
+            Background="{ThemeResource RemixCardSurfaceBrush}"
+            BorderBrush="{ThemeResource RemixBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            PointerEntered="CardRootBorder_PointerEntered"
+            PointerExited="CardRootBorder_PointerExited">
+
+        <Border.ContextFlyout>
+            <MenuFlyout>
+                <MenuFlyoutItem Text="Inspect All Photos in Gallery..."
+                                Click="InspectGallery_Click">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="&#xE8B7;" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem Text="Load Gallery Photos into Photo Grid"
+                                Click="LoadSingleGallery_Click">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="&#xE896;" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem Text="Toggle Selection"
+                                Click="ToggleSelection_Click">
+                    <MenuFlyoutItem.Icon>
+                        <FontIcon Glyph="&#xE73E;" />
+                    </MenuFlyoutItem.Icon>
+                </MenuFlyoutItem>
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="Copy Gallery URL"
+                                Click="CopyGalleryUrl_Click" />
+                <MenuFlyoutItem Text="Open Gallery in Browser"
+                                Click="OpenGalleryBrowser_Click" />
+            </MenuFlyout>
+        </Border.ContextFlyout>
+
+        <Grid RowSpacing="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Standard 3:4 Cover Thumbnail Viewport with Left/Right Navigation Arrows -->
+            <Border Grid.Row="0"
+                    Background="#0A0C12"
+                    CornerRadius="4"
+                    Margin="1,1,1,0">
+                <Grid>
+                    <ProgressRing x:Name="LoadingRing"
+                                  IsActive="True"
+                                  Width="20"
+                                  Height="20"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+
+                    <Image x:Name="CoverImageControl"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+
+                    <!-- Safe Blur / Hidden Overlay -->
+                    <Border x:Name="NsfwBlurOverlay"
+                            Background="#CC0A0C12"
+                            Visibility="Collapsed">
+                        <TextBlock Text="SAFE BLUR"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Opacity="0.85" />
+                    </Border>
+
+                    <!-- Dedicated click layer behind arrows & action buttons -->
+                    <Border Background="Transparent"
+                            Tapped="Cover_Tapped"
+                            DoubleTapped="Cover_DoubleTapped" />
+
+                    <!-- Top Row: Provider + Selection CheckBox -->
+                    <Grid VerticalAlignment="Top" Padding="5,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="ProviderBadgeBorder"
+                                Grid.Column="0"
+                                Background="#CC121521"
+                                BorderBrush="#40262C42"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="5,1">
+                            <TextBlock x:Name="ProviderBadgeText"
+                                       Text="PornPics"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#A78BFA" />
+                        </Border>
+
+                        <CheckBox x:Name="SelectCheckBox"
+                                  Grid.Column="2"
+                                  MinWidth="0"
+                                  Padding="0"
+                                  Click="SelectCheckBox_Click" />
+                    </Grid>
+
+                    <!-- Left / Right Image Navigation Arrows (kept on cover without bottom carousel strip) -->
+                    <Button x:Name="PrevCoverArrowButton"
+                            Content="‹"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Margin="3,0,0,0"
+                            Padding="5,6"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Background="#CC121521"
+                            BorderBrush="#668B5CF6"
+                            Foreground="#FFFFFF"
+                            CornerRadius="5"
+                            Opacity="0.88"
+                            Click="PrevPreview_Click"
+                            ToolTipService.ToolTip="Previous gallery preview image" />
+
+                    <Button x:Name="NextCoverArrowButton"
+                            Content="›"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,3,0"
+                            Padding="5,6"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Background="#CC121521"
+                            BorderBrush="#668B5CF6"
+                            Foreground="#FFFFFF"
+                            CornerRadius="5"
+                            Opacity="0.88"
+                            Click="NextPreview_Click"
+                            ToolTipService.ToolTip="Next gallery preview image" />
+
+                    <!-- Bottom Row: Estimated Pics Badge & Preview Frame Counter + Inspect Button -->
+                    <Grid VerticalAlignment="Bottom" Padding="5,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border x:Name="PicsCountBorder"
+                                Grid.Column="0"
+                                Background="#CC0A0C12"
+                                BorderBrush="#40262C42"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="5,1">
+                            <TextBlock x:Name="PicsCountBadge"
+                                       Text="Gallery"
+                                       FontFamily="Consolas"
+                                       FontSize="9.5"
+                                       FontWeight="Bold"
+                                       Foreground="White" />
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Content="Inspect"
+                                FontSize="9.5"
+                                FontWeight="SemiBold"
+                                Padding="6,1"
+                                Background="#D9121521"
+                                BorderBrush="#667C3AED"
+                                Click="InspectGallery_Click"
+                                ToolTipService.ToolTip="Inspect all photos inside this gallery" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Row 1: Compact Single-Line Gallery Title Footer -->
+            <StackPanel x:Name="MetaFooterPanel"
+                        Grid.Row="1"
+                        Padding="6,3,6,4"
+                        Spacing="1">
+                <TextBlock x:Name="TitleTextBlock"
+                           Text="Gallery Title"
+                           FontSize="10.5"
+                           FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis"
+                           MaxLines="1" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

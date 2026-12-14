@@ -1,0 +1,82 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Dark Mica Studio Glass & Crisp Violet Accent Theme -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <Color x:Key="RemixBackgroundPrimaryColor">#0A0C12</Color>
+            <Color x:Key="RemixBackgroundSecondaryColor">#121521</Color>
+            <Color x:Key="RemixCardSurfaceColor">#171B2B</Color>
+            <Color x:Key="RemixElevatedSurfaceColor">#1D2235</Color>
+            <Color x:Key="RemixBorderColor">#262C42</Color>
+            <Color x:Key="RemixAccentVioletColor">#7C3AED</Color>
+            <Color x:Key="RemixAccentVioletHoverColor">#6D28D9</Color>
+            <Color x:Key="RemixAccentVioletSoftColor">#8B5CF6</Color>
+            <Color x:Key="RemixAccentFuchsiaColor">#8B5CF6</Color>
+            <Color x:Key="RemixAccentEmeraldColor">#10B981</Color>
+            <Color x:Key="RemixAccentAmberColor">#F59E0B</Color>
+            <Color x:Key="RemixAccentCyanColor">#06B6D4</Color>
+
+            <SolidColorBrush x:Key="RemixBackgroundPrimaryBrush" Color="{StaticResource RemixBackgroundPrimaryColor}" />
+            <SolidColorBrush x:Key="RemixBackgroundSecondaryBrush" Color="{StaticResource RemixBackgroundSecondaryColor}" />
+            <SolidColorBrush x:Key="RemixMicaHeaderBrush" Color="#E6121521" />
+            <SolidColorBrush x:Key="RemixCardSurfaceBrush" Color="{StaticResource RemixCardSurfaceColor}" />
+            <SolidColorBrush x:Key="RemixElevatedSurfaceBrush" Color="{StaticResource RemixElevatedSurfaceColor}" />
+            <SolidColorBrush x:Key="RemixBorderBrush" Color="{StaticResource RemixBorderColor}" />
+            <SolidColorBrush x:Key="RemixAccentVioletBrush" Color="{StaticResource RemixAccentVioletColor}" />
+            <SolidColorBrush x:Key="RemixAccentVioletSoftBrush" Color="{StaticResource RemixAccentVioletSoftColor}" />
+            <SolidColorBrush x:Key="RemixAccentFuchsiaBrush" Color="{StaticResource RemixAccentFuchsiaColor}" />
+            <SolidColorBrush x:Key="RemixAccentEmeraldBrush" Color="{StaticResource RemixAccentEmeraldColor}" />
+            <SolidColorBrush x:Key="RemixAccentAmberBrush" Color="{StaticResource RemixAccentAmberColor}" />
+            <SolidColorBrush x:Key="RemixAccentCyanBrush" Color="{StaticResource RemixAccentCyanColor}" />
+
+            <!-- Override WinUI 3 Accent Button Brushes to Crisp Violet -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#7C3AED" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#6D28D9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#5B21B6" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#8B5CF6" />
+            <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#A78BFA" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#7C3AED" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#6D28D9" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#5B21B6" />
+            <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#7C3AED" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <Color x:Key="RemixBackgroundPrimaryColor">#F8FAFC</Color>
+            <Color x:Key="RemixBackgroundSecondaryColor">#F1F5F9</Color>
+            <Color x:Key="RemixCardSurfaceColor">#FFFFFF</Color>
+            <Color x:Key="RemixElevatedSurfaceColor">#F8FAFC</Color>
+            <Color x:Key="RemixBorderColor">#E2E8F0</Color>
+            <Color x:Key="RemixAccentVioletColor">#7C3AED</Color>
+            <Color x:Key="RemixAccentVioletHoverColor">#6D28D9</Color>
+            <Color x:Key="RemixAccentVioletSoftColor">#8B5CF6</Color>
+            <Color x:Key="RemixAccentFuchsiaColor">#7C3AED</Color>
+            <Color x:Key="RemixAccentEmeraldColor">#059669</Color>
+            <Color x:Key="RemixAccentAmberColor">#D97706</Color>
+            <Color x:Key="RemixAccentCyanColor">#0891B2</Color>
+
+            <SolidColorBrush x:Key="RemixBackgroundPrimaryBrush" Color="{StaticResource RemixBackgroundPrimaryColor}" />
+            <SolidColorBrush x:Key="RemixBackgroundSecondaryBrush" Color="{StaticResource RemixBackgroundSecondaryColor}" />
+            <SolidColorBrush x:Key="RemixMicaHeaderBrush" Color="#F0F1F5F9" />
+            <SolidColorBrush x:Key="RemixCardSurfaceBrush" Color="{StaticResource RemixCardSurfaceColor}" />
+            <SolidColorBrush x:Key="RemixElevatedSurfaceBrush" Color="{StaticResource RemixElevatedSurfaceColor}" />
+            <SolidColorBrush x:Key="RemixBorderBrush" Color="{StaticResource RemixBorderColor}" />
+            <SolidColorBrush x:Key="RemixAccentVioletBrush" Color="{StaticResource RemixAccentVioletColor}" />
+            <SolidColorBrush x:Key="RemixAccentVioletSoftBrush" Color="{StaticResource RemixAccentVioletSoftColor}" />
+            <SolidColorBrush x:Key="RemixAccentFuchsiaBrush" Color="{StaticResource RemixAccentFuchsiaColor}" />
+            <SolidColorBrush x:Key="RemixAccentEmeraldBrush" Color="{StaticResource RemixAccentEmeraldColor}" />
+            <SolidColorBrush x:Key="RemixAccentAmberBrush" Color="{StaticResource RemixAccentAmberColor}" />
+            <SolidColorBrush x:Key="RemixAccentCyanBrush" Color="{StaticResource RemixAccentCyanColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Provider Badge Brushes -->
+    <SolidColorBrush x:Key="ProviderPornPicsBrush" Color="#8B5CF6" />
+    <SolidColorBrush x:Key="ProviderBabeSourceBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="ProviderEroMeBrush" Color="#EC4899" />
+    <SolidColorBrush x:Key="ProviderSexHdBrush" Color="#06B6D4" />
+    <SolidColorBrush x:Key="ProviderImportedBrush" Color="#10B981" />
+</ResourceDictionary>

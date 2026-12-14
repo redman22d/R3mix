@@ -1,0 +1,31 @@
+<Page
+    x:Class="RemixR3.App.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Remix R3 — Native Windows 11 Desktop Edition (v3.4.0)"
+                       FontSize="22"
+                       FontWeight="Bold" />
+
+            <Border Style="{StaticResource RemixSectionCardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="TRUE NATIVE WINUI 3 ARCHITECTURE"
+                               Style="{StaticResource RemixSectionHeaderTextStyle}" />
+                    <TextBlock Text="• User Interface: 100% Native C# / WinUI 3 XAML (Windows App SDK) with zero Electron, zero WebView2, and zero Chromium."
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="• Local Scraper Helper: Headless Node runtime bound strictly to 127.0.0.1 loopback with 64 persistent HTTP/HTTPS Keep-Alive sockets."
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="• Storage &amp; Persistence: %LOCALAPPDATA%\RemixR3\settings.json, %LOCALAPPDATA%\RemixR3\Cache\Thumbnails\, and rotating logs under %LOCALAPPDATA%\RemixR3\Logs\."
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="• Direct Local Export Suite: Native Windows FileSavePicker (CSV, TXT URL list, JSON), FolderPicker Batch High-Res Downloader, and Native Windows Clipboard (URLs, Markdown, HTML, JSON)."
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
