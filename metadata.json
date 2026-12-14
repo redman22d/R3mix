@@ -1,0 +1,8 @@
+{
+  "name": "R4 exe proj",
+  "description": "Multi-site adult glamour search and Google Sheets exporter supporting PornPics.com, BabeSource.com, EroMe, and SexHD.pics with Electron Windows .exe packaging, persistent disk and IndexedDB caching, and pre-warmed connection pooling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

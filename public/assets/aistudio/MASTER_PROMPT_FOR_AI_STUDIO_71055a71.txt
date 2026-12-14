@@ -1,0 +1,363 @@
+REMIX R3 — TRUE NATIVE WINDOWS APP MIGRATION
+MASTER PROMPT FOR GOOGLE AI STUDIO
+============================================================
+
+ROLE
+You are a senior Windows desktop application architect and C# / WinUI 3 engineer. Migrate the supplied Remix R3 R4 source project into a genuine native Windows desktop application. This is a real technology migration, not a visual redesign of the existing website.
+
+PRIMARY GOAL
+Create a Windows x64 application named “Remix R3” whose visible user interface is implemented entirely with C# and WinUI 3 XAML using the Windows App SDK. It must look and behave like a normal Windows 11 desktop application.
+
+The visible app MUST NOT use:
+- Electron
+- Chromium or Chrome
+- WebView2, WebView, CEF, or another embedded browser
+- React, Vite, HTML, JSX, or CSS for the user interface
+- A local web page opened in a native-looking window
+- A fake HTML title bar or fake window buttons
+
+Use real WinUI 3 controls and Windows APIs. The final application must open as a native Windows process with native window chrome, native controls, native dialogs, native clipboard and native file pickers. Do not leave a browser tab, browser toolbar, address bar, browser context menu, or DevTools in the user-facing application.
+
+IMPORTANT ARCHITECTURE DECISION
+Do not rewrite the scraping and image-processing backend unnecessarily in the first migration. Keep the supplied Express/TypeScript backend (`server.ts`) as a hidden local helper process initially, because it contains existing provider-specific scraping and data logic. The visible UI must be a native WinUI 3 app and must communicate with this helper using HttpClient over loopback only.
+
+A hidden Node.js backend process does NOT make the user interface a browser app. The app's visible interface must be 100% WinUI 3/XAML. Do not use WebView2 to show the old React frontend.
+
+SOURCE PROJECT FACTS — READ THE UPLOADED PROJECT FIRST
+The supplied R4 project is a React 19 + TypeScript + Vite + Tailwind frontend and an Express backend. The relevant source files include:
+- `server.ts` — Express backend, source-site scraping, gallery search, image proxy, URL validation, AI endpoints, server cache.
+- `src/App.tsx` — overall app state and workflow orchestration.
+- `src/types.ts` — existing types, filters, settings and API response contracts.
+- `src/services/auth.ts` — Firebase popup sign-in and Google Sheets OAuth token acquisition.
+- `src/services/sheets.ts` — create/update Google Sheets and export selected image rows.
+- `src/components/SearchBar.tsx`
+- `src/components/FilterSortBar.tsx`
+- `src/components/ImageGrid.tsx`
+- `src/components/GalleryExplorer.tsx`
+- `src/components/LightboxModal.tsx`
+- `src/components/GalleryModal.tsx`
+- `src/components/ExportConfirmModal.tsx`
+- `src/components/ExportSuccessModal.tsx`
+- `src/components/AiSuggestionsModal.tsx`
+- `src/components/BatchRenameModal.tsx`
+- `src/components/BulkTagModal.tsx`
+- `src/components/CompareModal.tsx`
+- `src/components/CompareDock.tsx`
+- `src/components/BulkUrlValidatorModal.tsx`
+- `src/components/ImportCdnModal.tsx`
+- `src/components/ImageLoadingSettingsModal.tsx`
+- `src/components/PaginationControlBar.tsx`
+- `src/utils/idbCache.ts`, `src/utils/thumbnailUrl.ts`, `src/utils/imagePreloader.ts`
+- `src/hooks/useImagePreloader.ts`, `src/hooks/useOrderedImageBatchLoader.ts`
+
+Read and understand the entire project before implementing. Do not infer a feature from its name alone. Inspect its props, state, event handlers, endpoint payloads and response types. Treat the uploaded R4 source as the source of truth. Do not silently drop features.
+
+TARGET TECHNOLOGY
+- C# with WinUI 3 and XAML.
+- .NET 10 LTS (prefer LTS over short-term support).
+- Stable Windows App SDK release compatible with .NET 10; at the time of this specification, Windows App SDK 2.7.0 is the current stable release. Confirm the latest stable release from Microsoft's official documentation before pinning versions. Do not use Preview or Experimental packages for the production app.
+- MVVM architecture. Use CommunityToolkit.Mvvm if appropriate, plus Microsoft.Extensions.DependencyInjection / Hosting for dependency injection and lifecycle management.
+- Target Windows x64 first. Keep architecture clean enough to add ARM64 later.
+- Use a real `.sln` and `.csproj`, not a web project.
+
+SOLUTION STRUCTURE
+Create a complete solution similar to:
+
+RemixR3.Native.sln
+src/
+  RemixR3.App/
+    App.xaml
+    App.xaml.cs
+    MainWindow.xaml
+    MainWindow.xaml.cs
+    Views/
+      SearchPage.xaml
+      SearchPage.xaml.cs
+      GalleryExplorerPage.xaml
+      GalleryExplorerPage.xaml.cs
+      SettingsPage.xaml
+      SettingsPage.xaml.cs
+      AboutPage.xaml
+      AboutPage.xaml.cs
+    ViewModels/
+      MainViewModel.cs
+      SearchViewModel.cs
+      GalleryExplorerViewModel.cs
+      SettingsViewModel.cs
+      ImageGridViewModel.cs
+    Models/
+      PicResult.cs
+      GalleryItem.cs
+      API response models and settings models
+    Services/
+      BackendProcessService.cs
+      BackendApiClient.cs
+      ImageDownloadService.cs
+      ImageCacheService.cs
+      SettingsService.cs
+      GeminiSettingsService.cs
+      GoogleOAuthService.cs
+      GoogleSheetsService.cs
+      ClipboardService.cs
+      ExportService.cs
+      LoggingService.cs
+    Controls/
+      ImageTile.xaml
+      ImageLightbox.xaml
+      FilterPanel.xaml
+      ComparePanel.xaml
+    Themes/
+      Colors.xaml
+      Styles.xaml
+    Assets/
+      app icon and logos
+backend/
+  node.exe
+  server.mjs or the compiled backend entry
+  production node_modules required by the backend
+scripts/
+  Build-Native.ps1
+  Publish-Native.ps1
+README-NATIVE.md
+
+You may refine this layout, but keep clear separation between UI, view models, models and services.
+
+NATIVE UI / DESIGN REQUIREMENTS
+1. Use WinUI 3 controls only: NavigationView, NavigationViewItem, CommandBar, AppBarButton, Button, ToggleButton, ToggleSwitch, AutoSuggestBox, TextBox, NumberBox, ComboBox, RadioButtons, CheckBox, Slider, ProgressBar, ProgressRing, InfoBar, ContentDialog, MenuFlyout, TeachingTip, ListView, GridView, ItemsRepeater, ScrollView and other appropriate native XAML controls.
+2. Use a real native Windows title bar/caption area and native minimize, maximize, restore and close controls. Do not draw fake window controls in XAML.
+3. Use Fluent Design, clear typography, consistent spacing, keyboard focus visuals, accessible names, high-contrast support and Windows light/dark/system theme support. Default to a polished dark theme only if that matches the existing app preference, but let the user follow Windows theme or choose a theme in Settings.
+4. Recommended shell: left NavigationView with Search, Gallery Explorer, Settings and About; central workspace; native top CommandBar for common actions. Keep the existing workflows easy to find. Do not make the interface look like a website with cards inside a browser frame.
+5. The main search workspace should prioritize the search box, provider selector, workflow mode, search settings and results. Avoid unnecessary page reload patterns.
+6. Use a virtualized GridView or ItemsRepeater for image results. Preserve the current default mini grid density (approximately 10 columns when the window width allows it), and offer compact, normal, large and list layouts. Do not load all full-resolution images at once.
+7. Use native `Image` controls and an image service that downloads thumbnails with HttpClient, caches them on disk, decodes them at an appropriate pixel size and supports cancellation. Use thumbnail URLs for grid tiles and high-resolution URLs only in the lightbox or explicit full-resolution actions.
+8. Native context menus for image actions. Native ContentDialog or dedicated XAML page for lightbox, gallery detail, compare, batch rename, bulk tagging, URL validation and import actions.
+9. Use native Windows clipboard APIs for copying URLs, Markdown, HTML image tags and JSON. Use native FileSavePicker / FolderPicker for CSV, text, JSON and download destinations.
+10. Native keyboard shortcuts: preserve existing shortcuts where present (inspect the source), and add sensible Escape/Enter/arrow-key behavior for dialogs and lightbox. Avoid stealing standard Windows shortcuts.
+11. All long operations must have progress indicators, cancellation and clear errors via InfoBar or ContentDialog. Do not freeze the UI thread. Use async/await and cancellation tokens.
+12. Keep the existing app identity and familiar dark/fuchsia/emerald/amber accent language as a design reference, but translate it into polished Fluent design rather than copying the website's DOM layout.
+
+FEATURE PARITY — DO NOT DROP THESE WORKFLOWS
+Inspect the existing source and preserve the behavior, not just the labels.
+
+A. Search workflows
+- Direct Photos Search workflow.
+- Browse & Select Galleries First (Gallery Explorer) workflow.
+- Search query and recent searches.
+- Search target selection: PornPics, BabeSource, EroMe and SexHD; allow selecting all or individual providers, while keeping at least one provider selected.
+- Provider priority: balanced/interleaved or a chosen provider first.
+- Search modes: galleries and deep/direct search as implemented by the source.
+- Configurable gallery count and photos per gallery, retaining the source's supported ranges and presets.
+- Force refresh / bypass cache behavior where supported.
+- Popular search suggestions and custom quick-search tags.
+- Gemini AI Suggestions dialog, preserving the existing suggestion fields and behavior.
+- Search progress, provider-level counts, errors, retry, load-more and pagination.
+
+B. Gallery Explorer
+- Search galleries across selected providers.
+- Display gallery covers, title, provider and available metadata.
+- Select/deselect individual galleries, select all, invert if present, select top N and bulk-load selected gallery photos.
+- Switch between gallery list and loaded photos.
+- Preserve gallery pagination and current selected galleries.
+- Open gallery detail and add gallery photos to the main results without duplicates, following existing source logic.
+
+C. Result grid and filters
+- Virtualized image grid with default compact/high-density layout (target roughly 10 columns when possible), plus compact, normal, large and list layouts.
+- Image selection, select all, clear, invert, select top N and filtered selection.
+- Text filter, provider/source filter, orientation filter (portrait/landscape/square), image type filter (JPG/WEBP/PNG), selection filter and tag filter.
+- Preserve all sort modes defined in `src/types.ts`: relevance, site priority, source site, date ascending/descending, title ascending/descending, portrait, landscape, ratio, gallery and random.
+- Preserve fit modes: smart, contain and cover.
+- Preserve result counts, filtered counts, orientation counts, source counts and selection counts.
+- Preserve page-size options 100, 500 and 1000 and infinite-scroll behavior where present.
+- Preserve image loading order, batch size, timeout, shimmer and preloading options.
+- NSFW display modes: revealed, blurred and hidden; include a clearly visible safe/discreet control. Do not silently change the current saved mode.
+- Keep keyboard and mouse selection intuitive.
+
+D. Image actions / dialogs
+- Lightbox with original/high-resolution image, metadata and previous/next navigation.
+- Gallery detail modal/page.
+- Batch rename with the existing pattern, prefix, suffix, case style, zero-padding, find/replace and numeric-ID removal options.
+- Bulk tagging and custom tag management.
+- Side-by-side comparison queue, maximum 4 images, compare dialog and comparison analysis.
+- Bulk URL and image validator, including result status and summary.
+- Direct CDN URL import, with duplicate detection matching existing URL normalization rules.
+- Copy selected URLs, Markdown image tags, HTML `<img>` markup and JSON.
+- Export selected items to CSV and plain-text URL list.
+- Download selected images if this exists in the source.
+- Export to Google Sheets, including create new spreadsheet or append/update an existing spreadsheet where supported, preview/confirmation and success details.
+
+E. AI features
+- Gemini-powered query suggestions, batch rename and compare analysis must continue to work through the existing backend endpoints.
+- Preserve graceful fallback behavior when no Gemini key is configured or the AI service is unavailable.
+- Add a native Settings screen for entering/updating the Gemini API key.
+- Do not hard-code the key. Do not commit it, log it or store it as plain text.
+- Protect the key with Windows DPAPI / Credential Locker. When starting the backend, pass the decrypted key to its process environment only for that process lifetime.
+
+F. Image loading and cache settings
+Preserve settings from ImageLoadingSettingsModal and backend cache endpoints:
+- Thumbnail quality 300 / 460.
+- Sequential or parallel loading.
+- Automatic or fixed batch size using the existing options.
+- Per-batch timeout.
+- Preloading toggle.
+- Shimmer index numbers toggle.
+- Blur-up placeholder toggle if enabled in the source.
+- Disk thumbnail cache toggle.
+- Server JSON/memory/disk cache enable/disable.
+- Cache TTL choices and maximum disk size options from `src/types.ts`.
+- HTTP keep-alive pooling setting.
+- Cache statistics: JSON entries/size, image entries/size, memory entries, hits/misses and prewarmed hosts.
+- Clear cache and prewarm hosts.
+- Replace browser IndexedDB/localStorage purge UI with a native storage-management view showing actual Remix R3 app-data/cache sizes and an action to clear the appropriate data. Clearly distinguish persistent settings from cache so users cannot accidentally wipe settings when clearing cache.
+
+G. Persistence / app data
+The existing frontend stores settings in localStorage/sessionStorage and image cache in IndexedDB. These browser mechanisms must not be used in the native app.
+Replace them with:
+- `%LOCALAPPDATA%\\RemixR3\\settings.json` or SQLite for preferences, recent searches, custom tags and view settings.
+- `%LOCALAPPDATA%\\RemixR3\\Cache\\` for persistent thumbnails and backend cache.
+- `%LOCALAPPDATA%\\RemixR3\\Logs\\` for logs.
+- Protected Windows storage (DPAPI / Credential Locker) for sensitive tokens and the Gemini key.
+- Preserve app settings and cache across app updates.
+- Provide separate Clear Image Cache, Clear API Cache and Reset Preferences operations with confirmation and clear scope descriptions.
+
+BACKEND CONTRACT — KEEP EXISTING ROUTES AND JSON SHAPES
+Reuse the existing Express backend and preserve API request/response structures. Read the actual route implementations and TypeScript types before writing the C# client. Existing routes include:
+- GET `/api/cache/stats`
+- POST `/api/cache/config`
+- POST `/api/cache/clear`
+- POST `/api/cache/prewarm`
+- GET `/api/search`
+- GET `/api/search-galleries`
+- POST `/api/multi-gallery-photos`
+- GET `/api/gallery`
+- GET `/api/model-photos`
+- GET `/api/proxy-image`
+- POST `/api/validate-urls`
+- GET `/api/popular`
+- GET `/api/ai/suggestions`
+- POST `/api/ai/batch-rename`
+- POST `/api/ai/compare`
+
+Implementation requirements:
+- Bind backend only to `127.0.0.1`, never `0.0.0.0` in the packaged desktop app.
+- Let C# reserve/find a free loopback port, then start the backend with `PORT` and `HOST=127.0.0.1` environment values.
+- Add `/api/health` to the backend if useful, without breaking existing endpoints.
+- C# `BackendProcessService` must launch a bundled `node.exe` and the compiled backend from the app installation directory, with no requirement that users install Node.js.
+- Bundle the Node runtime and only required production dependencies with the native app. Do not use Electron's executable as a Node runtime.
+- Redirect backend stdout/stderr into a rotating log under `%LOCALAPPDATA%\\RemixR3\\Logs\\backend.log`.
+- Wait for the health endpoint before enabling the UI. Show a helpful native startup error with a button to open the log folder if the backend fails.
+- Stop the child process gracefully when the native app exits. Handle stale backend processes and app restart safely.
+- Set request timeouts and cancellation. Validate all backend response models and surface useful errors.
+- Preserve existing external-provider allowlist and SSRF protections. Never let the image proxy fetch localhost, private IP ranges, link-local metadata addresses or arbitrary unapproved hosts.
+
+GOOGLE SIGN-IN AND GOOGLE SHEETS — NATIVE AUTHENTICATION
+The existing `src/services/auth.ts` uses Firebase `signInWithPopup` and asks for the Google Sheets scope. That popup approach is browser-specific and must be replaced.
+- Implement the official installed-desktop-app OAuth 2.0 flow using the system default browser and Authorization Code + PKCE with a loopback callback (or the currently recommended Google desktop OAuth mechanism).
+- Do NOT use an embedded browser, WebView2 or Firebase sign-in popup.
+- Use a Google OAuth Desktop application client ID configured for the user's Google Cloud project. Never embed a client secret in the source code.
+- Request only the scopes required for the Google Sheets functionality already present in `src/services/sheets.ts`.
+- Store refresh/access tokens securely with Windows DPAPI / Credential Locker, not localStorage or plain JSON.
+- Provide native Sign in, signed-in account display and Sign out.
+- Port the create spreadsheet / update spreadsheet / append and formatting logic in `src/services/sheets.ts` to a C# `GoogleSheetsService` using supported Google APIs.
+- Preserve the column structure, image preview formulas, metadata, title naming and existing export options. Inspect `sheets.ts` in detail before implementing.
+- Add a clear setup document explaining that the developer must create/configure a Google OAuth Desktop client ID and enable Google Sheets API. Do not invent a real client ID.
+- If OAuth cannot be completed until the developer supplies a Client ID, build the whole flow with a clear configuration setting and a testable error message. Do not fake successful sign-in.
+
+GEMINI KEY HANDLING
+- Keep the existing `/api/ai/*` backend logic.
+- In native Settings, let the user set/test/remove the Gemini API key.
+- Store it encrypted using DPAPI / Credential Locker, not plain text.
+- Decrypt only in memory and inject as `GEMINI_API_KEY` into the Node child process environment.
+- Never log the key, include it in diagnostics, put it in app resources or package it in the installer.
+
+MIGRATION OF BROWSER-ONLY FEATURES
+There must be no dependency on browser APIs in the native C# application. Replace:
+- localStorage/sessionStorage -> SettingsService / SQLite.
+- IndexedDB -> ImageCacheService and persistent file cache.
+- window scrolling -> ScrollViewer / ItemsRepeater scroll methods.
+- browser clipboard -> Windows clipboard API.
+- `<input type=file>` / download anchors -> native FileOpenPicker, FolderPicker, FileSavePicker and file APIs.
+- browser popups -> system default browser only for OAuth.
+- browser image elements -> native Image / BitmapImage and caching service.
+
+ERROR HANDLING / RELIABILITY
+- No `async void` except UI event handlers where required; use commands and async methods.
+- Use CancellationToken for search, gallery loading, image fetches and validation.
+- Prevent duplicate requests and handle rapid search changes safely.
+- Use a bounded image download concurrency queue.
+- Use virtualization; do not create one XAML control for every result if the list is huge.
+- Dispose HttpResponseMessage, streams and bitmaps correctly.
+- If a provider blocks a request or returns an error, show a provider-level message and allow other providers' results to remain visible.
+- Do not clear current results unnecessarily when a later page fails.
+- Do not remove existing cache key normalization / duplicate-detection logic.
+- Log technical details locally but do not log OAuth tokens or Gemini secrets.
+
+PACKAGING / BUILD OUTPUT
+Create a complete build workflow for Windows x64:
+1. A Visual Studio-loadable `RemixR3.Native.sln`.
+2. A Release build that compiles with the supported .NET SDK and stable Windows App SDK.
+3. Bundle Node runtime and backend so end users do not need Node.js installed.
+4. Prefer self-contained deployment where supported.
+5. Produce a native MSIX package and, if practical, an easy-to-run `RemixR3-Setup-x64.exe` installer (for example using a reputable installer tool). Do not claim the installer was tested unless it was actually built and launched.
+6. Produce a portable folder build if practical, keeping user settings under LocalAppData rather than beside Program Files.
+7. Include app icon, publisher metadata placeholders, versioning, install/uninstall and update-safe user-data behavior.
+8. Do not require admin privileges unless a documented Windows App SDK deployment requirement makes it necessary.
+9. Provide `Build-Native.ps1` and `Publish-Native.ps1` scripts with clear prerequisites, detailed build logs and fail-fast error handling.
+10. Include README instructions for Visual Studio, .NET SDK, Windows SDK, Windows App SDK runtime/deployment, build, run, Google OAuth setup, Gemini key setup and troubleshooting.
+
+IMPLEMENTATION METHOD — WORK IN SMALL VERIFIED PHASES
+Do not try to output a giant untested code dump in one response. Work in phases, and update the actual project files where file editing is supported.
+
+PHASE 1 — SOURCE AUDIT
+- Read all files in the uploaded source ZIP.
+- Produce a feature inventory with source file and backend route references.
+- Map each existing frontend action to a native ViewModel command and backend API request.
+- Identify any missing information or external configuration needed.
+- Do not change code yet.
+
+PHASE 2 — NATIVE SHELL + BACKEND PROCESS
+- Create the WinUI 3 solution, app lifecycle, MainWindow, NavigationView, theme resources, logging and BackendProcessService.
+- Add the loopback health endpoint and test backend launch from the installed output folder.
+- Build and run a blank native shell before migrating features.
+- Prove the UI is not a WebView and no Electron/Chromium process is used for the visible interface.
+
+PHASE 3 — SEARCH + GALLERY CORE
+- Create API DTOs and BackendApiClient from actual TypeScript interfaces.
+- Implement Search and Gallery Explorer native pages.
+- Verify search, provider selection/priority, load-more, gallery selection and load-gallery-photos.
+
+PHASE 4 — NATIVE GRID + IMAGE PIPELINE
+- Implement virtualized grid, image caching, image selection, lightbox, fit modes, filters, sorting and pagination.
+- Verify high-density grid scrolling with hundreds/thousands of results without freezing.
+
+PHASE 5 — TOOLS + EXPORTS
+- Implement batch rename, bulk tagging, comparison (max 4), URL validation, CDN import, clipboard, CSV/TXT/JSON and downloads.
+- Port Google OAuth and Google Sheets export.
+- Implement Gemini settings and AI endpoints.
+
+PHASE 6 — SETTINGS + POLISH
+- Port loading settings, cache settings, persistence, logging, About and native dialogs.
+- Polish accessibility, keyboard support, focus behavior, resizing and theme support.
+
+PHASE 7 — BUILD + ACCEPTANCE TEST
+- Build Release x64.
+- Test launch on a clean Windows machine/user profile without Node.js installed.
+- Test backend startup/shutdown, all major workflows, Google OAuth, Sheets export, Gemini, image cache and settings persistence.
+- Produce build logs and a checklist showing PASS/FAIL for every test.
+
+NON-NEGOTIABLE ACCEPTANCE CRITERIA
+The task is NOT complete if the result is just a React website inside another wrapper.
+- No Electron dependency in the final native UI project.
+- No WebView2 or embedded Chromium for the visible interface.
+- No HTML/React/Vite UI files in the native application runtime.
+- Native WinUI 3 XAML controls for the entire visible app.
+- Native title bar and real Windows window controls.
+- Existing workflows and backend endpoints preserved.
+- Google Sheets sign-in works using system browser OAuth, not an embedded popup.
+- App runs without requiring a globally installed Node.js runtime (bundle it privately if keeping the Node backend).
+- Persistent settings/cache survive application upgrades.
+- Release build and setup instructions are provided, with no false claim that an unbuilt EXE exists.
+
+FIRST RESPONSE REQUIRED
+Start with PHASE 1 only. Report the source audit and the exact migration map. Then create the native shell in the next phase. Do not generate a new React/Vite application. Do not ask me to repeat requirements already stated here. If you cannot create WinUI 3 files in this environment, say so clearly and output the complete Visual Studio solution source files in organized file-by-file form rather than pretending to have compiled the app.
+
+END OF MASTER PROMPT
